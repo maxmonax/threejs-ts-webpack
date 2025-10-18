@@ -1,4 +1,4 @@
-import { Fsm } from "./Fsm";
+import { Fsm } from "./Fsm2";
 
 export abstract class FsmState {
     private _name: string;

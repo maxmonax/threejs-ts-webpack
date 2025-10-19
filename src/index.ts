@@ -3,11 +3,9 @@ import './html/css/loader.css';
 import { GameEngine } from './core/GameEngine';
 import { FrontEvents } from './core/events/FrontEvents';
 import { Params } from './game/data/Params';
-import { SphereScene } from './game/scenes/SphereScene';
 import { BootScene } from './game/scenes/BootScene';
 import { PreloaderScene } from './game/scenes/PreloaderScene';
 import { CubeScene } from './game/scenes/CubeScene';
-import { EffectScene } from './game/scenes/EffectScene';
 import { LogMng } from './utils/logger/LogMng';
 import { SceneNames } from './game/scenes/SceneNames';
 import { BasicScene } from './core/scene/BasicScene';
@@ -24,9 +22,9 @@ function initGameEngine() {
     let scenes: { [key in SceneNames]: BasicScene } = {
         'BootScene': new BootScene(),
         'PreloaderScene': new PreloaderScene(),
-        'SphereScene': new SphereScene(),
+        // 'SphereScene': new SphereScene(),
         'CubeScene': new CubeScene(),
-        'EffectScene': new EffectScene()
+        // 'EffectScene': new EffectScene()
     }
     new GameEngine({
         inputDomElement: Params.render.canvasParent,

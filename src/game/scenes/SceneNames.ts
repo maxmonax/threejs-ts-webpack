@@ -2,7 +2,7 @@
 export enum SceneNames {
     BootScene = 'BootScene',
     PreloaderScene = 'PreloaderScene',
-    SphereScene = 'SphereScene',
+    // SphereScene = 'SphereScene',
     CubeScene = 'CubeScene',
-    EffectScene = 'EffectScene'
+    // EffectScene = 'EffectScene'
 }

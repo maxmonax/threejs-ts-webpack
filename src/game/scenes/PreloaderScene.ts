@@ -61,7 +61,7 @@ export class PreloaderScene extends BasicScene {
     private onLoadComplete() {
         // event for front GUI loading bar
         document.getElementById('loader').remove();
-        this.startScene(SceneNames.SphereScene);
+        this.startScene(SceneNames.CubeScene);
     }
 
 }

@@ -4,6 +4,8 @@ import { SceneNames } from "./SceneNames";
 import { Config } from "../data/Config";
 import { BasicScene } from "@/core/scene/BasicScene";
 import { SIMPLEX } from "../vfx/simplex";
+import { ThreeLoader } from "@/utils/threejs/ThreeLoader";
+import { TextureAlias } from "../data/TextureData";
 
 // v1
 const uniforms1 = {
@@ -196,6 +198,61 @@ const tWaterFrag2 = `
   }
 `
 
+// v3
+const uniforms3 = {
+  uTime: { value: 0 },
+}
+
+const tWaterVert3 = `
+uniform float uTime;
+
+varying vec2 vUv;
+varying float vWave;
+
+void main() {
+    vUv = uv;
+    // стандарт
+    // gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+
+    // волны
+    // создаём псевдо-волны с разной амплитудой и частотой
+    float wave1 = sin(position.x * 2.0 + uTime * 1.5) * 0.05;
+    float wave2 = sin(position.y * 3.0 + uTime * 1.2) * 0.03;
+    float wave3 = sin((position.x + position.y) * 4.0 - uTime * 0.8) * 0.02;
+    vWave = wave1 + wave2 + wave3;
+    
+    vec3 newPosition = position + normal * vWave;
+
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
+}
+`;
+
+const tWaterFrag3 = `
+
+  uniform float uTime;
+
+  varying vec2 vUv;
+
+  void main() {
+    vec2 uv = vUv;
+    uv.x *= 1.0;
+    uv.y *= .75;
+    uv.x -= uTime * 0.1; // Animate UVs for wave effect
+    // uv.y += uTime * 0.01; // Slight vertical movement for UVs
+   
+    vec4 texture_color = vec4(0.192156862745098, 0.6627450980392157, 0.9333333333333333, .6);
+    
+    vec4 k = vec4(uTime) * .8;
+	  k.xy = uv * 7.0;
+    float val1 = length(0.5 - fract(k.xyw *= mat3(vec3(-2.0,-1.0,0.0), vec3(3.0,-1.0,1.0), vec3(1.0,-1.0,-1.0))*0.5));
+    float val2 = length(0.5 - fract(k.xyw *= mat3(vec3(-2.0,-1.0,0.0), vec3(3.0,-1.0,1.0), vec3(1.0,-1.0,-1.0))*0.2));
+    float val3 = length(0.5 - fract(k.xyw *= mat3(vec3(-2.0,-1.0,0.0), vec3(3.0,-1.0,1.0), vec3(1.0,-1.0,-1.0))*0.5));
+    vec4 color = vec4 ( pow(min(min(val1,val2),val3), 6.0) * 10.0 ) + texture_color;
+    // color.a = .5;
+
+    gl_FragColor = color;
+  }
+`
 
 const waterUniforms = {
   uTime: { value: 0 },
@@ -289,9 +346,23 @@ export class CubeScene extends BasicScene {
 
   private initObjects() {
 
-    let light = new THREE.DirectionalLight(0xffffff, 0.5);
+    const loader = ThreeLoader.getInstance();
+
+    let light = new THREE.DirectionalLight(0xffffff, 2);
     light.position.set(1, 1, 1).multiplyScalar(100);
-    this._scene.add(light, new THREE.AmbientLight(0xffffff, 0.5));
+    this._scene.add(light, new THREE.AmbientLight(0xffffff, 1.));
+
+    const sandTexture = loader.getTexture(TextureAlias.sand);
+
+    const plane = new THREE.Mesh(
+      new THREE.PlaneGeometry(20, 10, 80, 40),
+      new THREE.MeshLambertMaterial({
+        map: sandTexture
+      })
+    );
+    plane.position.y = -2;
+    plane.rotation.x = -Math.PI / 2;
+    this._scene.add(plane);
 
     // v1
     // const waterMaterial = new THREE.ShaderMaterial({
@@ -314,10 +385,23 @@ export class CubeScene extends BasicScene {
     // this._scene.add(river);
 
     // v2
+    // const waterMaterial = new THREE.ShaderMaterial({
+    //   uniforms: uniforms2,
+    //   vertexShader: tWaterVert2,
+    //   fragmentShader: tWaterFrag2,
+    //   // side: THREE.DoubleSide,
+    //   transparent: true,
+    //   depthWrite: false,
+    //   depthTest: true,
+    //   // blending: THREE.AdditiveBlending, // THREE.AdditiveBlending,
+    //   // wireframe: true,
+    // });
+
+    // v3
     const waterMaterial = new THREE.ShaderMaterial({
-      uniforms: uniforms2,
-      vertexShader: tWaterVert2,
-      fragmentShader: tWaterFrag2,
+      uniforms: uniforms3,
+      vertexShader: tWaterVert3,
+      fragmentShader: tWaterFrag3,
       // side: THREE.DoubleSide,
       transparent: true,
       depthWrite: false,
@@ -326,7 +410,7 @@ export class CubeScene extends BasicScene {
       // wireframe: true,
     });
 
-    const planeGeometry = new THREE.PlaneGeometry(4 * 4, 4);
+    const planeGeometry = new THREE.PlaneGeometry(4 * 4, 4, 40, 20);
     const river = new THREE.Mesh(planeGeometry, waterMaterial);
     river.rotation.x = -Math.PI / 2;
     this._scene.add(river);
@@ -357,7 +441,9 @@ export class CubeScene extends BasicScene {
   }
 
   update(dt: number) {
-    uniforms2.uTime.value += dt * 1;
+    // uniforms1.uTime.value += dt * 1;
+    // uniforms2.uTime.value += dt * 1;
+    uniforms3.uTime.value += dt * 1;
     // waterUniforms
   }
 

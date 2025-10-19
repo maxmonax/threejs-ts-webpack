@@ -1,6 +1,7 @@
 
 export enum TextureAlias {
-    particle = 'particle'
+    particle = 'particle',
+    sand = 'sand'
 };
 
 /**
@@ -8,4 +9,5 @@ export enum TextureAlias {
  */
 export const TEXTURE_LOAD_LIST = [
     { alias: TextureAlias.particle, file: 'particles/circle.png' },
+    { alias: TextureAlias.sand, file: 'sand.jpg' },
 ];

@@ -216,9 +216,9 @@ void main() {
 
     // волны
     // создаём псевдо-волны с разной амплитудой и частотой
-    float wave1 = sin(position.x * 2.0 + uTime * 1.5) * 0.05;
-    float wave2 = sin(position.y * 3.0 + uTime * 1.2) * 0.03;
-    float wave3 = sin((position.x + position.y) * 4.0 - uTime * 0.8) * 0.02;
+    float wave1 = sin(position.x * 2.0 - uTime * 1.5) * 0.05;
+    float wave2 = sin(position.y * 3.0 - uTime * 2.2) * 0.03;
+    float wave3 = sin((position.x + position.y) * 4.0 - uTime * 1.8) * 0.02;
     vWave = wave1 + wave2 + wave3;
     
     vec3 newPosition = position + normal * vWave;
@@ -235,8 +235,8 @@ const tWaterFrag3 = `
 
   void main() {
     vec2 uv = vUv;
-    uv.x *= 1.0;
-    uv.y *= .75;
+    uv.x *= 2.0;
+    uv.y *= 2.;
     uv.x -= uTime * 0.1; // Animate UVs for wave effect
     // uv.y += uTime * 0.01; // Slight vertical movement for UVs
    
@@ -263,6 +263,8 @@ const waterUniforms = {
   uFoamColor: { value: new THREE.Color(0xffffff) },
   uDeepColor: { value: new THREE.Color(0x003355) },
 };
+
+
 
 const waterMaterial = new THREE.ShaderMaterial({
   uniforms: waterUniforms,
@@ -352,17 +354,21 @@ export class CubeScene extends BasicScene {
     light.position.set(1, 1, 1).multiplyScalar(100);
     this._scene.add(light, new THREE.AmbientLight(0xffffff, 1.));
 
+    // sand
     const sandTexture = loader.getTexture(TextureAlias.sand);
-
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(20, 10, 80, 40),
+    sandTexture.wrapS = THREE.RepeatWrapping;
+    sandTexture.wrapT = THREE.RepeatWrapping;
+    sandTexture.repeat.x = 10;
+    sandTexture.repeat.y = 10;
+    const sand = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 200),
       new THREE.MeshLambertMaterial({
         map: sandTexture
       })
     );
-    plane.position.y = -2;
-    plane.rotation.x = -Math.PI / 2;
-    this._scene.add(plane);
+    sand.position.y = -2;
+    sand.rotation.x = -Math.PI / 2;
+    this._scene.add(sand);
 
     // v1
     // const waterMaterial = new THREE.ShaderMaterial({
@@ -410,7 +416,7 @@ export class CubeScene extends BasicScene {
       // wireframe: true,
     });
 
-    const planeGeometry = new THREE.PlaneGeometry(4 * 4, 4, 40, 20);
+    const planeGeometry = new THREE.PlaneGeometry(40, 20, 40, 20);
     const river = new THREE.Mesh(planeGeometry, waterMaterial);
     river.rotation.x = -Math.PI / 2;
     this._scene.add(river);
@@ -433,7 +439,7 @@ export class CubeScene extends BasicScene {
 
   private initDebug() {
     let axHeler = new THREE.AxesHelper(10);
-    this._scene.add(axHeler);
+    // this._scene.add(axHeler);
   }
 
   protected onFree() {
